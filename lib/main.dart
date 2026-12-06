@@ -39,13 +39,14 @@ class KulakanApp extends StatelessWidget {
   }
 }
 
-/// Shows the shop when signed in, otherwise the login screen.
+/// Shows the shop when signed in, otherwise the register screen
+/// (it links to the login screen, as in the Figma flow).
 class _Root extends StatelessWidget {
   const _Root();
 
   @override
   Widget build(BuildContext context) {
     final signedIn = AppScope.of(context).user != null;
-    return signedIn ? const HomeShell() : const LoginScreen();
+    return signedIn ? const HomeShell() : const RegisterScreen();
   }
 }

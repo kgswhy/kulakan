@@ -24,8 +24,6 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late Future<_DetailData> _data;
-  int? _variantId;
-  int _qty = 1;
   bool _busy = false;
 
   @override
@@ -50,20 +48,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }();
   }
 
-  Variant _selected(_DetailData d) => d.variants.firstWhere(
-    (v) => v.id == _variantId,
-    orElse: () => d.variants.first,
-  );
+  /// The cheapest variant; the variant can be changed later in the cart.
+  Variant _selected(_DetailData d) =>
+      d.variants.reduce((a, b) => b.price < a.price ? b : a);
 
   Future<void> _addToCart(_DetailData d) async {
     final state = AppScope.read(context);
     final v = _selected(d);
     setState(() => _busy = true);
     try {
-      await state.repo.addToCart(state.user!.id, d.product.id, v.id, _qty);
+      await state.repo.addToCart(state.user!.id, d.product.id, v.id, 1);
       await state.refresh();
       if (mounted) {
-        showMessage(context, 'Ditambahkan ke keranjang ($_qty x ${v.label}).');
+        showMessage(context, 'Ditambahkan ke keranjang (${v.label}).');
       }
     } catch (e) {
       if (mounted) showMessage(context, 'Gagal menambahkan ke keranjang: $e');
@@ -81,7 +78,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             CheckoutLine(
               productId: d.product.id,
               variantId: v.id,
-              qty: _qty,
+              qty: 1,
               productName: d.product.name,
               image: d.product.image,
               variantLabel: v.label,
@@ -120,12 +117,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildBody(_DetailData d, Variant v) {
     final p = d.product;
+    final sesuai = d.reviews.where((r) => r.rating >= 4).length;
     return ListView(
       children: [
         AspectRatio(aspectRatio: 1, child: ProductImage(p.image)),
         Container(
           color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -134,36 +132,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 children: [
                   if (v.discountPercent != null) ...[
                     Container(
+                      margin: const EdgeInsets.only(bottom: 5),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 4,
-                        vertical: 2,
+                        vertical: 1,
                       ),
-                      color: AppColors.green,
+                      decoration: BoxDecoration(
+                        color: AppColors.green,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                       child: Text(
                         '-${v.discountPercent}%',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 11,
+                          fontSize: 10,
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Text(
-                    rupiah(v.price),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Rp',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        TextSpan(text: rupiah(v.price).substring(2)),
+                      ],
+                    ),
                     style: const TextStyle(
                       color: AppColors.green,
-                      fontSize: 28,
+                      fontSize: 26,
                       fontWeight: FontWeight.w700,
+                      height: 1.1,
                     ),
                   ),
-                  const SizedBox(width: 6),
                   if (v.originalPrice != null)
-                    Text(
-                      rupiah(v.originalPrice!),
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        decoration: TextDecoration.lineThrough,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        rupiah(v.originalPrice!),
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 13,
+                          decoration: TextDecoration.lineThrough,
+                        ),
                       ),
                     ),
                 ],
@@ -172,104 +186,79 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               Text(
                 p.name,
                 style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 18),
               const Row(
                 children: [
                   Icon(
-                    Icons.verified_user_outlined,
-                    size: 18,
+                    Icons.shield_outlined,
+                    size: 20,
                     color: AppColors.green,
                   ),
                   SizedBox(width: 4),
-                  Text('Bebas pengembalian', style: TextStyle(fontSize: 13)),
+                  Text('Bebas pengembalian', style: TextStyle(fontSize: 12)),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        Container(height: 4, color: const Color(0xFFD9D9D9)),
         Container(
           color: Colors.white,
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Pilih varian',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final option in d.variants)
-                    ChoiceChip(
-                      label: Text('${option.label} • ${rupiah(option.price)}'),
-                      selected: option.id == v.id,
-                      onSelected: (_) => setState(() => _variantId = option.id),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Text(
-                    'Jumlah',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const Spacer(),
-                  QtyStepper(
-                    qty: _qty,
-                    onChanged: (q) => setState(() => _qty = q),
-                    min: 1,
-                  ),
-                ],
-              ),
-              if (p.description.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(
-                  p.description,
-                  style: const TextStyle(color: Color(0xFF555555)),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(4, 2, 10, 6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text('${p.rating}', style: const TextStyle(fontSize: 18)),
-                  const Icon(Icons.star, color: Color(0xFFFFB800), size: 20),
+                  Text('${p.rating}', style: const TextStyle(fontSize: 14)),
+                  const Icon(Icons.star, color: Color(0xFFFFB800), size: 16),
                   const Spacer(),
                   Text(
-                    '${p.sold} terjual',
-                    style: const TextStyle(color: AppColors.muted),
+                    'Membantu (${d.reviews.length})',
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
-              const Divider(),
+              const SizedBox(height: 2),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.muted),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Barang sesuai ($sesuai)',
+                  style: const TextStyle(fontSize: 8, color: AppColors.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               if (d.reviews.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+                  padding: EdgeInsets.all(8),
                   child: Text(
                     'Belum ada ulasan.',
-                    style: TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ),
               for (final r in d.reviews)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -277,32 +266,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         children: [
                           const Icon(
                             Icons.account_circle_outlined,
-                            size: 18,
+                            size: 13,
                             color: AppColors.muted,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 2),
                           Text(
                             r.userName,
-                            style: const TextStyle(color: AppColors.muted),
-                          ),
-                          const SizedBox(width: 8),
-                          for (var i = 0; i < r.rating; i++)
-                            const Icon(
-                              Icons.star,
-                              size: 13,
-                              color: Color(0xFFFFB800),
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
                             ),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(r.body, style: const TextStyle(fontSize: 13)),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 2, top: 2),
+                        child: Text(
+                          r.body,
+                          style: const TextStyle(fontSize: 8),
+                        ),
+                      ),
+                      if (p.image != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 2, top: 4),
+                          child: Row(
+                            children: [
+                              for (var i = 0; i < 3; i++)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 13),
+                                  child: ProductImage(p.image, size: 60),
+                                ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
       ],
     );
   }
@@ -324,12 +326,13 @@ class _BottomBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: SizedBox(
-        height: 56,
+        height: 46,
         child: Row(
           children: [
             Expanded(
+              flex: 59,
               child: Material(
-                color: AppColors.teal,
+                color: AppColors.detailTeal,
                 child: InkWell(
                   onTap: busy ? null : onAddToCart,
                   child: Center(
@@ -352,6 +355,7 @@ class _BottomBar extends StatelessWidget {
               ),
             ),
             Expanded(
+              flex: 41,
               child: Material(
                 color: AppColors.green,
                 child: InkWell(
@@ -361,8 +365,8 @@ class _BottomBar extends StatelessWidget {
                       'Beli',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

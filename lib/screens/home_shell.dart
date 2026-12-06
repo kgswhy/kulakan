@@ -35,8 +35,8 @@ class HomeShell extends StatelessWidget {
           backgroundColor: Colors.white,
           selectedItemColor: AppColors.green,
           unselectedItemColor: AppColors.icon,
-          selectedFontSize: 11,
-          unselectedFontSize: 11,
+          selectedFontSize: 10,
+          unselectedFontSize: 10,
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
@@ -49,8 +49,8 @@ class HomeShell extends StatelessWidget {
               label: 'Transaksi',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.menu_book_outlined),
-              activeIcon: Icon(Icons.menu_book),
+              icon: Icon(Icons.book_outlined),
+              activeIcon: Icon(Icons.book),
               label: 'Katalog',
             ),
             BottomNavigationBarItem(

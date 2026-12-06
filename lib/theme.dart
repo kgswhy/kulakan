@@ -8,6 +8,9 @@ class AppColors {
   static const muted = Color(0xFF8A8F98);
   static const border = Color(0xFFD9D9D9);
   static const icon = Color(0xFF3A3A3A);
+  static const detailTeal = Color(0xFF00BFA5);
+  static const lightGreen = Color(0xFF69F875);
+  static const link = Color(0xFF1C7CE5);
 }
 
 ThemeData buildTheme() {
@@ -26,7 +29,7 @@ ThemeData buildTheme() {
       elevation: 0,
       titleTextStyle: TextStyle(
         fontSize: 20,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w400,
         color: Colors.white,
       ),
     ),

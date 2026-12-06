@@ -109,20 +109,19 @@ class _NotificationTile extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Pesanan selesai',
-                            style: TextStyle(
-                              color: AppColors.green,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 8),
                           Text(
                             n.title,
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
                             ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: Colors.black,
                           ),
                         ],
                       ),
