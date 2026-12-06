@@ -22,6 +22,8 @@ ada di `lib/data/app_database.dart`; semua query di `lib/data/repository.dart`.
 
 ## Menjalankan
 
+Panduan lengkap (install APK di HP dan setup laptop baru): [SETUP.md](SETUP.md).
+
 ```bash
 flutter pub get
 flutter test
