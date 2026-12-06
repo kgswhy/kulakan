@@ -118,7 +118,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ],
                         ),
                         SummaryRow('No. pesanan', o.code),
-                        SummaryRow('Waktu', dateTime(o.createdAt)),
                         const Divider(),
                         for (final i in o.items)
                           OrderLineTile(
@@ -156,7 +155,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${o.address.phone}\n${o.address.fullText}',
+                          o.address.fullText,
                           style: const TextStyle(color: Color(0xFF555555)),
                         ),
                       ],

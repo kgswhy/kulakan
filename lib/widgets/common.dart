@@ -195,12 +195,20 @@ class ProductCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.end,
                     spacing: 4,
                     children: [
-                      Text(
-                        rupiah(p.price),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: 'Rp',
+                              style: TextStyle(fontSize: 10),
+                            ),
+                            TextSpan(text: rupiah(p.price).substring(2)),
+                          ],
+                        ),
                         style: const TextStyle(
                           color: AppColors.price,
                           fontWeight: FontWeight.w700,
-                          fontSize: 14,
+                          fontSize: 16,
                         ),
                       ),
                       if (p.originalPrice != null)
@@ -208,36 +216,42 @@ class ProductCard extends StatelessWidget {
                           rupiah(p.originalPrice!),
                           style: const TextStyle(
                             color: AppColors.muted,
-                            fontSize: 12,
+                            fontSize: 13,
                             decoration: TextDecoration.lineThrough,
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.star,
-                        size: 14,
-                        color: Color(0xFFFFB800),
-                      ),
-                      Text(
-                        ' ${p.rating}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          '${p.sold} terjual',
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
-                          ),
+                  const SizedBox(height: 2),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFFFFB800)),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.star,
+                          size: 12,
+                          color: Color(0xFFFFB800),
                         ),
-                      ),
-                    ],
+                        Text(
+                          '${p.rating}',
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${p.sold}  terjual',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                   ),
                   if (p.freeShipping) ...[
                     const SizedBox(height: 4),
@@ -246,7 +260,10 @@ class ProductCard extends StatelessWidget {
                         horizontal: 4,
                         vertical: 1,
                       ),
-                      color: AppColors.teal,
+                      decoration: BoxDecoration(
+                        color: AppColors.teal,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -255,9 +272,16 @@ class ProductCard extends StatelessWidget {
                             size: 13,
                             color: Colors.white,
                           ),
-                          Text(
-                            ' Gratis Ongkir',
-                            style: TextStyle(color: Colors.white, fontSize: 11),
+                          Flexible(
+                            child: Text(
+                              ' Gratis Ongkir',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -288,7 +312,7 @@ class ProductGrid extends StatelessWidget {
         builder: (context, constraints) {
           // Square photo plus room for title, price, rating and badge.
           final cellWidth = (constraints.crossAxisExtent - 10) / 2;
-          final infoHeight = MediaQuery.textScalerOf(context).scale(140);
+          final infoHeight = MediaQuery.textScalerOf(context).scale(165);
           return SliverGrid.builder(
             itemCount: products.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

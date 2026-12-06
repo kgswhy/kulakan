@@ -15,30 +15,51 @@ class ProfilTab extends StatelessWidget {
     return Column(
       children: [
         Container(
-          height: 56,
+          height: 50,
           width: double.infinity,
           color: AppColors.green,
-          alignment: Alignment.center,
-          child: const Text(
-            'Profil',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-            ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: 2,
+                child: IconButton(
+                  tooltip: 'Kembali ke Beranda',
+                  onPressed: () => state.tab.value = 0,
+                  icon: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Icon(
+                      Icons.chevron_left,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+              const Text(
+                'Profil',
+                style: TextStyle(color: Colors.white, fontSize: 20),
+              ),
+            ],
           ),
         ),
         Container(
-          color: const Color(0xFFF2F2F2),
-          padding: const EdgeInsets.fromLTRB(24, 20, 16, 20),
+          color: const Color(0xFFF5F5F5),
+          padding: const EdgeInsets.fromLTRB(26, 22, 16, 10),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Icon(
                 Icons.account_circle_outlined,
-                size: 96,
-                color: Color(0xFF3F3F3F),
+                size: 110,
+                color: Color(0xFF444444),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,11 +67,11 @@ class ProfilTab extends StatelessWidget {
                     Text(
                       user.name,
                       style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(user.identifier, style: const TextStyle(fontSize: 13)),
+                    Text(user.identifier, style: const TextStyle(fontSize: 10)),
                   ],
                 ),
               ),
@@ -60,7 +81,8 @@ class ProfilTab extends StatelessWidget {
         const SizedBox(height: 16),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 12),
-          color: const Color(0xFFF2F2F2),
+          padding: const EdgeInsets.only(bottom: 8),
+          color: const Color(0xFFF5F5F5),
           child: Column(
             children: [
               _MenuItem(
@@ -69,7 +91,6 @@ class ProfilTab extends StatelessWidget {
                 onTap: () => state.tab.value = 1,
               ),
               _MenuItem(
-                icon: Icons.history,
                 label: 'Aktivitas',
                 onTap: () => showComingSoon(context, 'Aktivitas'),
               ),
@@ -79,7 +100,6 @@ class ProfilTab extends StatelessWidget {
                 onTap: () => showComingSoon(context, 'Favorit'),
               ),
               _MenuItem(
-                icon: Icons.settings_outlined,
                 label: 'Pengaturan akun',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
@@ -96,13 +116,10 @@ class ProfilTab extends StatelessWidget {
 }
 
 class _MenuItem extends StatelessWidget {
-  const _MenuItem({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const _MenuItem({this.icon, required this.label, required this.onTap});
 
-  final IconData icon;
+  /// Only some rows have an icon in the Figma; the rest are indented.
+  final IconData? icon;
   final String label;
   final VoidCallback onTap;
 
@@ -111,17 +128,24 @@ class _MenuItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        height: 34,
+        margin: const EdgeInsets.only(left: 6, right: 6),
         decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.black87)),
+          border: Border(bottom: BorderSide(color: Colors.black)),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 24),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
-            const Icon(Icons.chevron_right, color: AppColors.muted),
+            SizedBox(width: 28, child: icon == null ? null : Icon(icon)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           ],
         ),
       ),

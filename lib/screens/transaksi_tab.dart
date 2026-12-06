@@ -73,7 +73,9 @@ class _TransaksiTabState extends State<TransaksiTab> with ReloadOnRevision {
                   children.add(_DayHeader(label));
                   lastLabel = label;
                 }
-                children.add(_OrderTile(order: o));
+                for (final item in o.items) {
+                  children.add(_OrderTile(order: o, item: item));
+                }
               }
               return ListView(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -107,15 +109,17 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
+const _faint = Color(0xFFBDBDBD);
+
 class _OrderTile extends StatelessWidget {
-  const _OrderTile({required this.order});
+  const _OrderTile({required this.order, required this.item});
 
   final Order order;
+  final OrderItem item;
 
   @override
   Widget build(BuildContext context) {
-    final first = order.items.first;
-    final more = order.items.length - 1;
+    final first = item;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Material(
@@ -151,41 +155,25 @@ class _OrderTile extends StatelessWidget {
                               fontSize: 15,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 16),
                           Row(
                             children: [
                               Text(
                                 first.variantLabel,
                                 style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.muted,
+                                  fontSize: 10,
+                                  color: _faint,
                                 ),
                               ),
                               const Spacer(),
                               Text(
                                 'x${first.qty}',
                                 style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.muted,
+                                  fontSize: 10,
+                                  color: _faint,
                                 ),
                               ),
                             ],
-                          ),
-                          if (more > 0)
-                            Text(
-                              '+$more produk lain',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.muted,
-                              ),
-                            ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Total ${rupiah(order.total)}',
-                            style: const TextStyle(
-                              color: AppColors.green,
-                              fontWeight: FontWeight.w600,
-                            ),
                           ),
                         ],
                       ),

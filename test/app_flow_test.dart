@@ -4,6 +4,7 @@ import 'package:kulakan/data/app_database.dart';
 import 'package:kulakan/data/repository.dart';
 import 'package:kulakan/main.dart';
 import 'package:kulakan/screens/checkout_screen.dart';
+import 'package:kulakan/screens/notifikasi_tab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -48,6 +49,10 @@ void main() {
     tester,
   ) async {
     await startApp(tester);
+    // As in the Figma flow, the app opens on Daftar, which links to Masuk.
+    expect(find.text('Daftar'), findsWidgets);
+    await tester.tap(find.text('sudah punya akun?'));
+    await tester.pumpAndSettle();
     expect(find.text('Masuk'), findsWidgets);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
@@ -66,9 +71,8 @@ void main() {
     (tester) async {
       await startApp(tester);
 
-      // Daftar
-      await tester.tap(find.text('Belum punya akun? Daftar'));
-      await tester.pumpAndSettle();
+      // Daftar (first screen)
+      expect(find.text('sudah punya akun?'), findsOneWidget);
       await tester.enterText(
         find.byType(TextFormField).at(0),
         'fajar@mail.com',
@@ -150,7 +154,13 @@ void main() {
       // Notifikasi
       await tester.tap(find.text('Notifikasi'));
       await settle(tester);
-      expect(find.text('Pesanan selesai'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(NotifikasiTab),
+          matching: find.textContaining('Cap Kapal'),
+        ),
+        findsOneWidget,
+      );
     },
   );
 }

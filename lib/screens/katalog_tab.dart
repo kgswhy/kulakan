@@ -7,25 +7,6 @@ import '../widgets/common.dart';
 import 'beranda_tab.dart';
 import 'product_list_screen.dart';
 
-const _categoryIcons = <String, IconData>{
-  'Beras': Icons.rice_bowl,
-  'Minyak': Icons.water_drop,
-  'Daging': Icons.set_meal,
-  'Telur': Icons.egg,
-  'Susu': Icons.local_drink,
-  'Bawang': Icons.spa,
-  'Gas': Icons.propane_tank,
-  'Garam': Icons.grain,
-  'Gula': Icons.cookie,
-  'Sabun Mandi': Icons.soap,
-  'Deterjen': Icons.local_laundry_service,
-  'Sabun Cuci piring': Icons.wash,
-  'Popok': Icons.child_care,
-  'Sabun Pembersih': Icons.cleaning_services,
-  'Sampo': Icons.shower,
-  'Rokok': Icons.smoking_rooms,
-};
-
 class KatalogTab extends StatefulWidget {
   const KatalogTab({super.key});
 
@@ -111,15 +92,11 @@ class _CategoryTile extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 64,
+            height: 64,
             decoration: const BoxDecoration(
-              color: Color(0xFFE3F3E7),
+              color: AppColors.border,
               shape: BoxShape.circle,
-            ),
-            child: Icon(
-              _categoryIcons[category.name] ?? Icons.category,
-              color: AppColors.green,
             ),
           ),
           const SizedBox(height: 6),
@@ -127,7 +104,7 @@ class _CategoryTile extends StatelessWidget {
             category.name,
             textAlign: TextAlign.center,
             maxLines: 2,
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 13, height: 1.1),
           ),
         ],
       ),
